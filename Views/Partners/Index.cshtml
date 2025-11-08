@@ -1,0 +1,170 @@
+﻿@model IEnumerable<PartnerApp.ViewModels.PartnerListItemVm>
+@{
+    ViewData["Title"] = "Partners";
+    var permaId = (int?)ViewBag.HighlightId;
+    var newId = (int?)ViewBag.NewId;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Partners</h2>
+    <div>
+        <a asp-controller="Partners" asp-action="Create" class="btn btn-primary">Add Partner</a>
+        <!-- Add Policy button can be a per-row action or a global modal trigger -->
+    </div>
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>FullName</th>
+            <th>PartnerNumber</th>
+            <th>OIB</th>
+            <th>Type</th>
+            <th>CreatedAtUtc</th>
+            <th>Foreign</th>
+            <th>Gender</th>
+            <th>Policies</th>
+            <th>Total</th>
+        </tr>
+    </thead>
+    <tbody id="partners-table">
+        @foreach (var p in Model)
+        {
+            var rowClasses = "";
+
+            if (newId.HasValue && newId.Value == p.PartnerId)
+                rowClasses += "newly-added ";
+
+            if (permaId.HasValue && permaId.Value == p.PartnerId)
+                rowClasses += "perma-highlight ";
+
+            <tr class="@rowClasses.Trim()" data-id="@p.PartnerId">
+                <td>
+                    <span class="star">@((p.Star) ? "*" : "")</span>
+                    <span class="full-name">@p.FullName</span>
+                </td>
+                <td>@p.PartnerNumber</td>
+                <td>@p.CroatianPIN</td>
+                <td>@(p.PartnerTypeId == 1 ? "Personal" : "Legal")</td>
+                <td>@p.CreatedAtUtc</td>
+                <td>@(p.IsForeign ? "Yes" : "No")</td>
+                <td>@p.Gender</td>
+                <td class="td-policy-count">@p.PolicyCount</td>
+                <td class="td-policy-total">@p.PolicyTotalAmount.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</td>
+            </tr>
+        }
+    </tbody>
+
+</table>
+
+<div id="partner-modal" class="modal fade" tabindex="-1" role="dialog"></div>
+
+@section Scripts {
+    <script>
+                function fixForServer(str) {
+          let [data, amount] = str.split("Amount=");
+          amount = amount.replace(".", ",");
+          return `${data}Amount=${amount}`;
+        }
+                $('#partners-table tr.newly-added').each(function () {
+          const $row = $(this);
+          const remove = () => $row.removeClass('newly-added');
+          setTimeout(remove, 3500);
+        });
+        $(function () {
+          $('#partners-table tr.newly-added')
+            .one('animationend', function () { $(this).removeClass('newly-added'); });
+        });
+        $(function () {
+            // Row -> load details modal as you already have
+            $('#partners-table').on('click', 'tr', function () {
+                const id = $(this).data('id');
+                $('#partner-modal').load('/Partners/Details/' + id, function () {
+                    $('#partner-modal').modal('show');
+                });
+            });
+
+                            // show form when clicking "New Policy"
+        $('#partner-modal').on('click', '#show-policy-form', function () {
+          const $wrap = $('#policy-form-wrapper');
+
+          $('#policy-btn-wrap').addClass('d-none');
+          $wrap.removeClass('d-none');              // make it participate in layout
+          void $wrap[0].offsetWidth;                // ⚡ force reflow so transition starts
+          $wrap.addClass('pfw-active');             // triggers enter animation
+          $('#PolicyNumber').trigger('focus');
+        });
+
+        // cancel -> hide form with exit animation, then collapse
+        $('#partner-modal').on('click', '#cancel-policy', function () {
+          const $wrap = $('#policy-form-wrapper');
+
+          $('#policy-form')[0].reset();
+          $('#policy-form-msg').hide().text('');
+
+          // start exit transition
+          $wrap.removeClass('pfw-active');
+
+          // after transition ends, hide and show the button
+          $wrap.one('transitionend', function () {
+            $wrap.addClass('d-none');
+            $('#policy-btn-wrap').removeClass('d-none');
+          });
+        });
+
+
+            // Handle Add Policy form inside the modal (delegated binding)
+                    $('#partner-modal').on('submit', '#policy-form', function (e) {
+            e.preventDefault();
+            const $form = $(this);
+            const url = $form.attr('action');
+            const data = fixForServer($form.serialize());
+
+            $.ajax({
+                url: url,
+                method: 'POST',
+                data: data,
+                success: function (res) {
+                    // res = { partnerId, policyCount, policyTotalAmount, policyMaxAmount, policyId }
+                    const pid = res.partnerId;
+                    const $row = $('#partners-table tr[data-id="' + pid + '"]');
+
+                    // Update cells
+                    $row.find('.td-policy-count').text(res.policyCount);
+                    $row.find('.td-policy-total').text(Number(res.policyTotalAmount).toFixed(2));
+
+                    // Compute star rule: count > 5 OR total >= 5000
+                    const star = (res.policyCount > 5) || (Number(res.policyTotalAmount) >= 5000);
+                    $row.find('td:first .star').text(star ? '*' : '');
+
+                    // --- persistent highlight: ensure exactly one row has it ---
+                    $('#partners-table tr.perma-highlight').removeClass('perma-highlight');
+                    $row.addClass('perma-highlight');
+                    // (Server already updates the cookie; this is just instant UI feedback)
+
+                    // Flash once (keep your timing)
+                    $row.addClass('newly-added');
+                    setTimeout(() => $row.removeClass('newly-added'), 3500);
+
+                    // Clear form & close modal (as you prefer)
+                    $form[0].reset();
+                    $('#partner-modal').modal('hide');
+                },
+                error: function (xhr) {
+                    let txt = 'Saving policy failed.';
+                    if (xhr.responseJSON) {
+                        const errs = [];
+                        for (let k in xhr.responseJSON) errs.push(k + ': ' + xhr.responseJSON[k]);
+                        if (errs.length) txt = errs.join('\n');
+                    }
+                    $('#policy-form-msg').text(txt).show();
+                }
+            });
+        });
+
+        });
+                
+    </script>
+
+  
+}

@@ -1,0 +1,99 @@
+﻿@model PartnerApp.ViewModels.PartnerCreateVm
+@{
+    ViewData["Title"] = "Create Partner";
+}
+
+<h2 class="mb-3">Create Partner</h2>
+
+<form asp-action="Create" method="post" class="needs-validation" novalidate>
+    @Html.AntiForgeryToken()
+
+    <div class="text-danger mb-2" asp-validation-summary="ModelOnly"></div>
+
+    <div class="form-row">
+        <div class="form-group col-md-6">
+            <label asp-for="FirstName"></label>
+            <input asp-for="FirstName" class="form-control" />
+            <span class="text-danger" asp-validation-for="FirstName"></span>
+        </div>
+        <div class="form-group col-md-6">
+            <label asp-for="LastName"></label>
+            <input asp-for="LastName" class="form-control" />
+            <span class="text-danger" asp-validation-for="LastName"></span>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Address"></label>
+        <input asp-for="Address" class="form-control" />
+        <span class="text-danger" asp-validation-for="Address"></span>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group col-md-6">
+            <label asp-for="PartnerNumber"></label>
+            <input asp-for="PartnerNumber" class="form-control" placeholder="exactly 20 digits" />
+            <small class="form-text text-muted">Must be exactly 20 digits.</small>
+            <span class="text-danger" asp-validation-for="PartnerNumber"></span>
+        </div>
+        <div class="form-group col-md-6">
+            <label asp-for="CroatianPIN"></label>
+            <input asp-for="CroatianPIN" class="form-control" placeholder="OIB (optional)" />
+            <small class="form-text text-muted">If provided, must be a valid OIB.</small>
+            <span class="text-danger" asp-validation-for="CroatianPIN"></span>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group col-md-6">
+            <label asp-for="PartnerTypeId"></label>
+            <select asp-for="PartnerTypeId" class="form-control">
+                <option value="">-- choose type --</option>
+                <option value="1">Personal</option>
+                <option value="2">Legal</option>
+            </select>
+            <span class="text-danger" asp-validation-for="PartnerTypeId"></span>
+        </div>
+        <div class="form-group col-md-6">
+            <label asp-for="CreateByUser"></label>
+            <input asp-for="CreateByUser" class="form-control" placeholder="user@email.com" />
+            <span class="text-danger" asp-validation-for="CreateByUser"></span>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group col-md-6">
+            <div class="form-check mt-4">
+                <input class="form-check-input" asp-for="IsForeign" />
+                <label class="form-check-label" asp-for="IsForeign"></label>
+            </div>
+            <span class="text-danger" asp-validation-for="IsForeign"></span>
+        </div>
+        <div class="form-group col-md-6">
+            <label asp-for="ExternalCode"></label>
+            <input asp-for="ExternalCode" class="form-control" placeholder="10–20 alphanumeric (optional)" />
+            <span class="text-danger" asp-validation-for="ExternalCode"></span>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Gender"></label>
+        <select asp-for="Gender" class="form-control">
+            <option value="">-- choose gender --</option>
+            <option value="M">M</option>
+            <option value="F">F</option>
+            <option value="N">N</option>
+        </select>
+        <span class="text-danger" asp-validation-for="Gender"></span>
+    </div>
+
+    <div class="d-flex justify-content-between mt-3">
+        <a asp-controller="Partners" asp-action="Index" class="btn btn-outline-secondary">Back to list</a>
+        <button type="submit" class="btn btn-primary">Save Partner</button>
+    </div>
+</form>
+
+@section Scripts {
+    @* Enable client-side validation if libs are present *@
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

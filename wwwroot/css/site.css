@@ -1,0 +1,93 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 30px;
+    margin-bottom: 60px;
+    background-color: #214169;
+    
+}
+h1,h2 {
+    color: goldenrod;
+}
+h1 {
+    margin: 1rem;
+}
+thead {
+    color: #bfd4ec;
+    background-color: #00000077;
+}
+
+#partners-table tr {
+    color: #bfd4ec;
+    cursor: pointer;
+}
+
+    #partners-table tr:hover {
+        background-color: #d8d9da;
+        color: #214169;
+    }
+
+.table.table-striped tbody tr:nth-of-type(odd) {
+    background-color: rgba(0, 0, 0, 0.16); 
+}
+
+.container {
+    margin-top: 3rem;
+}
+
+#policy-form-wrapper {
+    opacity: 0;
+    transform: translateY(-30px);
+    transition: opacity .8s cubic-bezier(.22,1,.36,1), transform .8s cubic-bezier(.22,1,.36,1);
+    will-change: opacity, transform;
+}
+
+    /* Enter/visible state */
+    #policy-form-wrapper.pfw-active {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+tr.newly-added {
+    animation: flash 3s ease-in-out 3;
+    animation-iteration-count: 1;
+}
+
+@keyframes flash {
+    0% {
+        background: goldenrod;
+    }
+
+    100% {
+        background: inherit;
+    }
+}
+tr.perma-highlight {
+    outline: 3px solid goldenrod;
+    outline-offset: -2px;
+}
+
+.modal-content {
+    background-color: rgba(33, 65, 105, 0.9);
+    color: #bfd4ec;
+}

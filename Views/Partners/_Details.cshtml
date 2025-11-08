@@ -1,0 +1,82 @@
+﻿@model dynamic
+
+<div class="modal-dialog">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h5 class="modal-title">@Model.FullName</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+
+        <div class="modal-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Address</dt>
+                <dd class="col-sm-8">@Model.Address</dd>
+                <dt class="col-sm-4">PartnerNumber</dt>
+                <dd class="col-sm-8">@Model.PartnerNumber</dd>
+                <dt class="col-sm-4">OIB</dt>
+                <dd class="col-sm-8">@Model.CroatianPIN</dd>
+                <dt class="col-sm-4">Type</dt>
+                <dd class="col-sm-8">@(Model.PartnerTypeId == 1 ? "Personal" : "Legal")</dd>
+                <dt class="col-sm-4">Created</dt>
+                <dd class="col-sm-8">@Model.CreatedAtUtc</dd>
+                <dt class="col-sm-4">CreatedBy</dt>
+                <dd class="col-sm-8">@Model.CreateByUser</dd>
+                <dt class="col-sm-4">Foreign</dt>
+                <dd class="col-sm-8">@(Model.IsForeign ? "Yes" : "No")</dd>
+                <dt class="col-sm-4">ExternalCode</dt>
+                <dd class="col-sm-8">@Model.ExternalCode</dd>
+                <dt class="col-sm-4">Gender</dt>
+                <dd class="col-sm-8">@Model.Gender</dd>
+            </dl>
+
+            <hr />
+
+            <!-- Toggle button (visible by default) -->
+            <div id="policy-btn-wrap" class="text-right">
+                <button id="show-policy-form" type="button" class="btn btn-outline-primary">
+                    New Policy
+                </button>
+            </div>
+
+            <!-- Policy form (hidden by default) -->
+            <div id="policy-form-wrapper" class="d-none mt-3">
+                <form id="policy-form" method="post" action="/Policies/Create" autocomplete="off">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="partnerId" value="@Model.PartnerId" />
+
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label for="PolicyNumber">Policy number</label>
+                            <input class="form-control"
+                                   id="PolicyNumber"
+                                   name="PolicyNumber"
+                                   minlength="10" maxlength="15"
+                                   pattern="[A-Za-z0-9]{10,15}"
+                                   required />
+                            <small class="form-text text-muted">10–15 alphanumeric.</small>
+                        </div>
+
+                        <div class="form-group col-md-6">
+                            <label for="Amount">Amount</label>
+                            <input class="form-control"
+                                   id="Amount"
+                                   name="Amount"
+                                   type="number"
+                                   min="0" step="0.01"
+                                   required />
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <button type="button" id="cancel-policy" class="btn btn-link">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Add Policy</button>
+                    </div>
+                </form>
+
+                <div id="policy-form-msg" class="mt-2 small text-danger" style="display:none;"></div>
+            </div>
+        </div>
+    </div>
+</div>
